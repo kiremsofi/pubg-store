@@ -1,0 +1,15 @@
+{
+  "name": "pubg-seagm-auto-store",
+  "version": "4.0.0",
+  "description": "متجر شحن شدات ببجي التلقائي المربوط مع SEAGM Open API",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "axios": "^1.6.7",
+    "dotenv": "^16.4.5",
+    "express": "^4.18.3",
+    "sqlite3": "^5.1.7"
+  }
+}

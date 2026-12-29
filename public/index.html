@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>متجر شحن شدات ببجي التلقائي - PUBG Mobile UC</title>
+    <style>
+        :root {
+            --primary: #f59e0b;
+            --primary-hover: #d97706;
+            --dark: #0f172a;
+            --card: #1e293b;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --success: #10b981;
+            --border: #334155;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--dark);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+        header {
+            background-color: var(--card);
+            padding: 15px 5%;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--primary);
+            gap: 12px;
+        }
+        .logo { font-size: 21px; font-weight: bold; color: var(--primary); }
+        .controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+        select, input {
+            padding: 11px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--dark);
+            color: white;
+            font-size: 15px;
+            outline: none;
+        }
+        select:focus, input:focus { border-color: var(--primary); }
+        .btn-settings {
+            background: var(--primary);
+            color: #000;
+            font-weight: bold;
+            border: none;
+            padding: 11px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .container { max-width: 980px; margin: 20px auto; padding: 0 15px; }
+        .banner {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            border: 1px solid var(--primary);
+            border-radius: 12px;
+            padding: 18px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .banner h1 { margin: 0 0 6px 0; color: var(--primary); font-size: 23px; }
+        .banner p { margin: 0; color: var(--muted); font-size: 14px; }
+        .step-box {
+            background: var(--card);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+        .step-title { color: var(--primary); margin-top: 0; font-size: 18px; }
+        .player-badge {
+            margin-top: 8px;
+            color: var(--success);
+            font-weight: bold;
+            font-size: 14px;
+            display: none;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 12px;
+        }
+        .package {
+            background: var(--dark);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 16px 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+        .package:hover, .package.active {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            background: #172033;
+        }
+        .badge {
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--primary);
+            color: #000;
+            font-size: 11px;
+            font-weight: bold;
+            padding: 2px 10px;
+            border-radius: 20px;
+            white-space: nowrap;
+        }
+        .uc-amount { font-size: 20px; font-weight: bold; color: #fbbf24; }
+        .bonus { font-size: 13px; color: var(--success); margin-top: 4px; min-height: 20px; }
+        .price { margin-top: 8px; font-size: 16px; font-weight: bold; color: var(--text); }
+        .summary-box {
+            background: var(--dark);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border: 1px dashed var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .btn-pay {
+            width: 100%;
+            padding: 16px;
+            background: var(--success);
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+        .btn-pay:hover { background: #059669; }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.88);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 15px;
+        }
+        .modal-content {
+            background: var(--card);
+            padding: 22px;
+            border-radius: 12px;
+            max-width: 650px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 2px solid var(--primary);
+        }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+        .close { cursor: pointer; font-size: 28px; color: var(--muted); line-height: 1; }
+        .form-group { margin-bottom: 14px; }
+        .form-group label { display: block; margin-bottom: 5px; font-size: 13px; color: var(--primary); font-weight: bold; }
+        .form-group input { width: 100%; }
+        .pkg-row {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 1.2fr;
+            gap: 8px;
+            align-items: center;
+            background: var(--dark);
+            padding: 8px 10px;
+            border-radius: 8px;
+            margin-bottom: 6px;
+            border: 1px solid var(--border);
+            font-size: 13px;
+        }
+        .pkg-row input { width: 100%; padding: 6px; text-align: center; font-size: 13px; }
+        .btn-secondary {
+            background: #334155;
+            color: white;
+            border: 1px solid var(--primary);
+            padding: 8px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--muted);
+            font-size: 13px;
+            border-top: 1px solid var(--border);
+            margin-top: 40px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo">⚡ الشحن الآلي الفوري - PUBG UC</div>
+    <div class="controls">
+        <select id="country" onchange="renderPackages()">
+            <option value="TR" data-rate="1" data-curr="₺">🇹🇷 تركيا (TRY)</option>
+            <option value="SA" data-rate="0.107" data-curr="ر.س">🇸🇦 السعودية</option>
+            <option value="AE" data-rate="0.105" data-curr="د.إ">🇦🇪 الإمارات</option>
+            <option value="EG" data-rate="1.43" data-curr="ج.م">🇪🇬 مصر</option>
+            <option value="KW" data-rate="0.0088" data-curr="د.ك">🇰🇼 الكويت</option>
+            <option value="QA" data-rate="0.104" data-curr="ر.ق">🇶🇦 قطر</option>
+            <option value="IQ" data-rate="37.4" data-curr="د.ع">🇮🇶 العراق</option>
+            <option value="JO" data-rate="0.020" data-curr="د.أ">🇯🇴 الأردن</option>
+            <option value="MA" data-rate="0.285" data-curr="د.م">🇲🇦 المغرب</option>
+            <option value="DZ" data-rate="3.85" data-curr="د.ج">🇩🇿 الجزائر</option>
+            <option value="ID" data-rate="457" data-curr="Rp">🇮🇩 إندونيسيا</option>
+            <option value="MY" data-rate="0.128" data-curr="RM">🇲🇾 ماليزيا</option>
+            <option value="PK" data-rate="7.95" data-curr="Rs">🇵🇰 باكستان</option>
+        </select>
+        <button class="btn-settings" onclick="openAdminLogin()">⚙️ الضبط</button>
+    </div>
+</header>
+
+<div class="container">
+    <div class="banner">
+        <h1>شحن شدات ببجي موبايل تلقائياً خلال ثوانٍ</h1>
+        <p>نظام شحن آلي مربوط مع SEAGM • الأسعار الرسمية المعتمدة • تسليم فوري فور الدفع</p>
+    </div>
+
+    <div class="step-box">
+        <h3 class="step-title">1️⃣ أدخل معرف اللاعب (Player ID)</h3>
+        <input type="number" id="playerId" oninput="instantCheckInput()" placeholder="أدخل رقم الـ ID الخاص بك هنا (مثال: 5123456789)" style="width: 100%;">
+        <div id="player-badge" class="player-badge"></div>
+    </div>
+
+    <div class="step-box">
+        <h3 class="step-title">2️⃣ اختر باقة الشدات (UC)</h3>
+        <div class="grid" id="packages-grid"></div>
+    </div>
+
+    <div class="step-box">
+        <h3 class="step-title">3️⃣ ملخص الطلب والدفع التلقائي</h3>
+        <div class="summary-box">
+            <div>
+                <span style="color: var(--muted);">الباقة المختارة:</span>
+                <strong id="summary-pkg" style="color: var(--primary);">لم يتم الاختيار</strong>
+            </div>
+            <div>
+                <span style="color: var(--muted);">الإجمالي المستحق:</span>
+                <strong id="summary-price" style="font-size: 20px; color: var(--success);">0.00</strong>
+            </div>
+        </div>
+        <button class="btn-pay" id="pay-btn" onclick="submitAutoOrder()">💳 الانتقال للدفع والشحن الفوري</button>
+    </div>
+</div>
+
+<!-- نافذة الضبط الكاملة للمدير -->
+<div class="modal" id="settingsModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 style="margin:0; color:var(--primary);">⚙️ لوحة ضبط SEAGM والدفع التلقائي</h3>
+            <span class="close" onclick="closeSettings()">&times;</span>
+        </div>
+        <div class="form-group">
+            <label>1. رقم الـ UID الخاص بحسابك في SEAGM:</label>
+            <input type="text" id="cfg-seagmUid" placeholder="مثال: 1234567">
+        </div>
+        <div class="form-group">
+            <label>2. المفتاح السري (SEAGM Secret Key):</label>
+            <input type="text" id="cfg-seagmSecretKey" placeholder="المفتاح السري من دعم SEAGM">
+        </div>
+        <div class="form-group">
+            <label>3. مفتاح بوابة الدفع (NOWPayments API Key):</label>
+            <input type="text" id="cfg-paymentKey" placeholder="لتحصيل الأموال تلقائياً من العملاء">
+        </div>
+        <div class="form-group">
+            <label>4. رقم الواتساب الاحتياطي (في حال لم يتم وضع مفتاح الدفع بعد):</label>
+            <input type="text" id="cfg-whatsapp" placeholder="905xxxxxxxxx">
+        </div>
+        <div class="form-group">
+            <label>5. كلمة مرور لوحة الضبط:</label>
+            <input type="text" id="cfg-password" placeholder="1234">
+        </div>
+
+        <hr style="border-color: var(--border); margin: 15px 0;">
+        <div class="form-group">
+            <label>6. ضبط الأسعار (₺) ورمز المنتج في SEAGM (Product ID) لكل باقة:</label>
+            <button class="btn-secondary" onclick="fetchSeagmProducts()">🔍 عرض أكواد منتجات SEAGM من حسابي</button>
+            <pre id="seagm-products-output" style="display:none; background:#000; padding:10px; border-radius:6px; font-size:11px; max-height:150px; overflow:auto; direction:ltr;"></pre>
+            <div style="display:grid; grid-template-columns: 1.5fr 1fr 1.2fr; gap:8px; font-size:12px; color:var(--muted); margin-bottom:5px; text-align:center;">
+                <span>الباقة</span>
+                <span>السعر (₺)</span>
+                <span>SEAGM Product ID</span>
+            </div>
+            <div id="admin-packages-list"></div>
+        </div>
+
+        <button class="btn-pay" style="background: var(--primary); color: #000;" onclick="saveAdminSettings()">✅ حفظ جميع الإعدادات</button>
+    </div>
+</div>
+
+<footer>
+    جميع الحقوق محفوظة © 2026 - نظام الشحن الآلي لشدات ببجي | <a href="#" onclick="openAdminLogin(); return false;" style="color: var(--primary);">⚙️ الضبط</a>
+</footer>
+
+<script>
+    const FALLBACK_PACKAGES = [
+        { id: 'uc_30', uc: 30, bonus: '', tryPrice: 24.99, tag: 'باقة سريعة', seagmProductId: '' },
+        { id: 'uc_60', uc: 60, bonus: '', tryPrice: 49.99, tag: '', seagmProductId: '' },
+        { id: 'uc_300', uc: 300, bonus: '+25 مجاناً', tryPrice: 249.99, tag: 'الأكثر طلباً', seagmProductId: '' },
+        { id: 'uc_600', uc: 600, bonus: '+60 مجاناً', tryPrice: 499.99, tag: '', seagmProductId: '' },
+        { id: 'uc_1500', uc: 1500, bonus: '+300 مجاناً', tryPrice: 1249.99, tag: 'توفير ممتاز', seagmProductId: '' },
+        { id: 'uc_3000', uc: 3000, bonus: '+850 مجاناً', tryPrice: 2499.99, tag: '', seagmProductId: '' },
+        { id: 'uc_6000', uc: 6000, bonus: '+2100 مجاناً', tryPrice: 4999.99, tag: 'VIP', seagmProductId: '' },
+        { id: 'uc_12000', uc: 12000, bonus: '+4200 مجاناً', tryPrice: 9999.99, tag: '', seagmProductId: '' },
+        { id: 'uc_18000', uc: 18000, bonus: '+6300 مجاناً', tryPrice: 14999.99, tag: '', seagmProductId: '' },
+        { id: 'uc_24000', uc: 24000, bonus: '+8400 مجاناً', tryPrice: 19999.99, tag: '', seagmProductId: '' },
+        { id: 'uc_30000', uc: 30000, bonus: '+10500 مجاناً', tryPrice: 24999.99, tag: '', seagmProductId: '' },
+        { id: 'uc_36000', uc: 36000, bonus: '+12600 مجاناً', tryPrice: 29999.99, tag: '', seagmProductId: '' },
+        { id: 'uc_60000', uc: 60000, bonus: '+21000 مجاناً', tryPrice: 49999.99, tag: 'أكبر باقة', seagmProductId: '' }
+    ];
+
+    let localSaved = JSON.parse(localStorage.getItem('local_store_packages_v4'));
+    let packages = localSaved && localSaved.length ? localSaved : FALLBACK_PACKAGES;
+    let selectedPkg = null;
+    let isServerConnected = false;
+    let currentAdminPass = '';
+
+    renderPackages();
+
+    async function syncWithServer() {
+        try {
+            const res = await fetch('/api/packages');
+            if (res.ok) {
+                const data = await res.json();
+                packages = data.packages;
+                isServerConnected = true;
+                renderPackages();
+            }
+        } catch (e) {
+            isServerConnected = false;
+        }
+    }
+    syncWithServer();
+
+    function renderPackages() {
+        const grid = document.getElementById('packages-grid');
+        const select = document.getElementById('country');
+        const rate = parseFloat(select.options[select.selectedIndex].getAttribute('data-rate'));
+        const curr = select.options[select.selectedIndex].getAttribute('data-curr');
+
+        grid.innerHTML = '';
+        packages.forEach(pkg => {
+            const localPrice = (pkg.tryPrice * rate).toFixed(2);
+            const isSelected = selectedPkg && selectedPkg.id === pkg.id ? 'active' : '';
+            grid.innerHTML += `
+                <div class="package ${isSelected}" onclick="selectPackage('${pkg.id}')">
+                    ${pkg.tag ? `<span class="badge">${pkg.tag}</span>` : ''}
+                    <div class="uc-amount">${pkg.uc} UC</div>
+                    <div class="bonus">${pkg.bonus}</div>
+                    <div class="price">${localPrice} ${curr}</div>
+                </div>
+            `;
+        });
+        updateSummary();
+    }
+
+    function selectPackage(id) {
+        selectedPkg = packages.find(p => p.id === id);
+        renderPackages();
+    }
+
+    function updateSummary() {
+        const select = document.getElementById('country');
+        const rate = parseFloat(select.options[select.selectedIndex].getAttribute('data-rate'));
+        const curr = select.options[select.selectedIndex].getAttribute('data-curr');
+
+        if (selectedPkg) {
+            const localPrice = (selectedPkg.tryPrice * rate).toFixed(2);
+            document.getElementById('summary-pkg').innerText = `${selectedPkg.uc} UC ${selectedPkg.bonus}`;
+            document.getElementById('summary-price').innerText = `${localPrice} ${curr}`;
+        }
+    }
+
+    function instantCheckInput() {
+        const val = document.getElementById('playerId').value.trim();
+        const badge = document.getElementById('player-badge');
+        if (val.length >= 7 && val.length <= 12) {
+            badge.style.display = 'block';
+            badge.innerText = `✅ المعرف جاهز (${val})`;
+        } else {
+            badge.style.display = 'none';
+        }
+    }
+
+    async function submitAutoOrder() {
+        const playerId = document.getElementById('playerId').value.trim();
+        if (!playerId) return alert('يرجى إدخال معرف اللاعب (Player ID)');
+        if (!selectedPkg) return alert('يرجى اختيار باقة الشدات أولاً');
+
+        const select = document.getElementById('country');
+        const rate = parseFloat(select.options[select.selectedIndex].getAttribute('data-rate'));
+        const curr = select.options[select.selectedIndex].getAttribute('data-curr');
+        const localPrice = (selectedPkg.tryPrice * rate).toFixed(2);
+        const waNumber = localStorage.getItem('local_whatsapp') || '905000000000';
+
+        if (!isServerConnected) {
+            const msg = `طلب شحن شدات ببجي 🎮%0Aمعرف اللاعب: ${playerId}%0Aالباقة: ${selectedPkg.uc} UC%0Aالمبلغ: ${localPrice} ${curr}`;
+            window.open(`https://wa.me/${waNumber}?text=${msg}`, '_blank');
+            return;
+        }
+
+        const btn = document.getElementById('pay-btn');
+        btn.disabled = true;
+        btn.innerText = '⏳ جاري تجهيز الدفع...';
+
+        try {
+            const res = await fetch('/api/create-order', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    playerId,
+                    packageId: selectedPkg.id,
+                    currency: curr,
+                    localPrice
+                })
+            });
+            const data = await res.json();
+
+            if (data.paymentUrl) {
+                window.location.href = data.paymentUrl;
+            } else {
+                const msg = `طلب شحن شدات ببجي 🎮%0Aرقم الطلب: ${data.orderId}%0Aمعرف اللاعب: ${playerId}%0Aالباقة: ${selectedPkg.uc} UC%0Aالمبلغ: ${localPrice} ${curr}`;
+                window.open(`https://wa.me/${data.whatsappNumber || waNumber}?text=${msg}`, '_blank');
+            }
+        } finally {
+            btn.disabled = false;
+            btn.innerText = '💳 الانتقال للدفع والشحن الفوري';
+        }
+    }
+
+    async function openAdminLogin() {
+        const savedLocalPass = localStorage.getItem('local_admin_pass') || '1234';
+        const pass = prompt('أدخل كلمة مرور الضبط (الافتراضية: 1234):');
+        if (!pass) return;
+
+        if (isServerConnected) {
+            const res = await fetch('/api/admin/get-settings', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ password: pass })
+            });
+            if (!res.ok) return alert('❌ كلمة المرور غير صحيحة!');
+            const data = await res.json();
+            packages = data.packages;
+            document.getElementById('cfg-seagmUid').value = data.config.seagmUid || '';
+            document.getElementById('cfg-seagmSecretKey').value = data.config.seagmSecretKey || '';
+            document.getElementById('cfg-paymentKey').value = data.config.paymentApiKey || '';
+            document.getElementById('cfg-whatsapp').value = data.config.whatsappNumber || '';
+            document.getElementById('cfg-password').value = data.config.adminPassword || '1234';
+        } else {
+            if (pass !== savedLocalPass) return alert('❌ كلمة المرور غير صحيحة!');
+            document.getElementById('cfg-whatsapp').value = localStorage.getItem('local_whatsapp') || '905000000000';
+            document.getElementById('cfg-password').value = savedLocalPass;
+        }
+
+        currentAdminPass = pass;
+        const list = document.getElementById('admin-packages-list');
+        list.innerHTML = '';
+        packages.forEach((pkg, idx) => {
+            list.innerHTML += `
+                <div class="pkg-row">
+                    <span>💎 ${pkg.uc} UC</span>
+                    <input type="number" step="0.01" id="adm-price-${idx}" value="${pkg.tryPrice}">
+                    <input type="text" id="adm-seagm-${idx}" value="${pkg.seagmProductId || ''}" placeholder="Product ID">
+                </div>
+            `;
+        });
+
+        document.getElementById('settingsModal').style.display = 'flex';
+    }
+
+    function closeSettings() {
+        document.getElementById('settingsModal').style.display = 'none';
+    }
+
+    async function fetchSeagmProducts() {
+        if (!isServerConnected) return alert('هذه الميزة تعمل بعد رفع المشروع على الاستضافة');
+        const out = document.getElementById('seagm-products-output');
+        out.style.display = 'block';
+        out.innerText = 'جاري جلب المنتجات من SEAGM...';
+        const res = await fetch('/api/admin/fetch-seagm-products', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ password: currentAdminPass })
+        });
+        const data = await res.json();
+        out.innerText = JSON.stringify(data, null, 2);
+    }
+
+    async function saveAdminSettings() {
+        const updatedPackages = packages.map((pkg, idx) => ({
+            ...pkg,
+            tryPrice: parseFloat(document.getElementById(`adm-price-${idx}`).value) || pkg.tryPrice,
+            seagmProductId: document.getElementById(`adm-seagm-${idx}`).value.trim()
+        }));
+
+        const updatedConfig = {
+            seagmUid: document.getElementById('cfg-seagmUid').value.trim(),
+            seagmSecretKey: document.getElementById('cfg-seagmSecretKey').value.trim(),
+            seagmApiUrl: 'https://openapi.seagm.com',
+            paymentApiKey: document.getElementById('cfg-paymentKey').value.trim(),
+            whatsappNumber: document.getElementById('cfg-whatsapp').value.trim(),
+            adminPassword: document.getElementById('cfg-password').value.trim() || '1234'
+        };
+
+        packages = updatedPackages;
+        localStorage.setItem('local_store_packages_v4', JSON.stringify(updatedPackages));
+        localStorage.setItem('local_whatsapp', updatedConfig.whatsappNumber);
+        localStorage.setItem('local_admin_pass', updatedConfig.adminPassword);
+
+        if (isServerConnected) {
+            await fetch('/api/admin/save-settings', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    password: currentAdminPass,
+                    packages: updatedPackages,
+                    config: updatedConfig
+                })
+            });
+        }
+
+        alert('✅ تم حفظ جميع إعدادات SEAGM والأسعار بنجاح!');
+        closeSettings();
+        renderPackages();
+    }
+</script>
+
+</body>
+</html>
