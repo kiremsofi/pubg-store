@@ -216,7 +216,7 @@ app.post('/api/create-order', (req, res) => {
                     return res.json({
                         orderId,
                         demoMode: true,
-                        whatsappNumber: data.config.whatsappNumber || '905000000000'
+                        whatsappNumber: data.config.whatsappNumber || '905313920789'
                     });
                 }
             }
