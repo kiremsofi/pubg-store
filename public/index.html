@@ -816,6 +816,20 @@
     }
 
     initStore();
+// إخفاء زر الضبط عن العملاء وإظهاره للمدير فقط
+(function() {
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.get('admin') === '2026') {
+    localStorage.setItem('isAdmin', 'true');
+  }
+  if (localStorage.getItem('isAdmin') !== 'true') {
+    document.querySelectorAll('button').forEach(btn => {
+      if (btn.id.toLowerCase().includes('setting') || btn.textContent.includes('⚙️') || btn.textContent.includes('الضبط') || btn.textContent.includes('Settings')) {
+        btn.style.display = 'none';
+      }
+    });
+  }
+})();
 </script>
 </body>
 </html>
