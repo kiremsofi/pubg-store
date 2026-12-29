@@ -201,23 +201,24 @@ app.post('/api/create-order', (req, res) => {
                 if (paymentApiKey) {
                     try {
                         const baseUrl = process.env.BASE_URL || `${req.protocol}://${req.get('host')}`;
-                        const invoice = await axios.post('https://api.nowpayments.io/v1/invoice', {
-                            price_amount: usdPrice,
+                                              const invoice = await axios.post('https://nowpayments.io', {
+                            price_amount: Number(usdPrice),
                             price_currency: 'usd',
                             order_id: orderId,
-                            order_description: `شحن ${pkg.uc} UC لحساب ${playerId}`,
+                            order_description: `PUBG ${pkg.uc} UC for ${playerId}`,
                             ipn_callback_url: `${baseUrl}/api/payment-webhook`,
                             success_url: `${baseUrl}/?order=${orderId}&status=success`,
                             cancel_url: `${baseUrl}/?order=${orderId}&status=cancel`
                         }, {
-                            headers: { 'x-api-key': paymentApiKey },
-                            timeout: 6000
+                            headers: { 'x-api-key': paymentApiKey, 'Content-Type': 'application/json' },
+                            timeout: 15000
                         });
                         return res.json({ orderId, paymentUrl: invoice.data.invoice_url });
-                                                          } catch (apiError) {
-                        const msg = apiError.response?.data?.message || apiError.message;
-                        return res.status(500).json({ error: 'رد NOWPayments: ' + msg });
+                    } catch (apiError) {
+                        console.error('NOWPayments Error:', apiError.response?.data || apiError.message);
+                        return res.status(500).json({ error: 'خطأ في بوابة الدفع' });
                     }
+
 
 
                 } else {
