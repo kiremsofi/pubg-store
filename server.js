@@ -76,9 +76,14 @@ function getSettings(callback) {
                 result[r.key] = JSON.parse(r.value);
             });
         }
+        if (process.env.PAYMENT_API_KEY) result.config.paymentApiKey = process.env.PAYMENT_API_KEY;
+        if (process.env.ADMIN_PASSWORD) result.config.adminPassword = process.env.ADMIN_PASSWORD;
+        if (process.env.SEAGM_UID) result.config.seagmUid = process.env.SEAGM_UID;
+        if (process.env.SEAGM_SECRET_KEY) result.config.seagmSecretKey = process.env.SEAGM_SECRET_KEY;
         callback(result);
     });
 }
+
 
 // دالة توليد التوقيع الرقمي الرسمي الخاص بـ SEAGM Open API (HMAC-SHA256)
 function generateSeagmSignature(params, secretKey) {
