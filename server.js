@@ -214,10 +214,11 @@ app.post('/api/create-order', (req, res) => {
                             timeout: 6000
                         });
                         return res.json({ orderId, paymentUrl: invoice.data.invoice_url });
-                                       } catch (apiError) {
+                                                          } catch (apiError) {
                         const msg = apiError.response?.data?.message || apiError.message;
-                        return res.status(500).json({ error: 'رسالة NOWPayments: ' + msg });
+                        return res.status(500).json({ error: 'رد NOWPayments: ' + msg });
                     }
+
 
                 } else {
                     return res.json({
