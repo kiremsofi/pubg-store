@@ -710,23 +710,7 @@
         const localPrice = (selectedPkg.tryPrice * rate).toFixed(2);
         const activeName = getActiveStoreName();
 
-        if (selectedMethod === 'crypto') {
-            const btn = document.getElementById('payBtn');
-            btn.disabled = true;
-            btn.innerText = t.creatingInvoice;
-            try {
-                const res = await fetch('/api/create-order', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        playerId: playerId,
-                        packageId: selectedPkg.id,
-                        uc: selectedPkg.uc,
-                        amountTry: selectedPkg.tryPrice,
-                        country: countryName
-                    })
-                });
-                const data = await res.json();
+       
                    if (selectedMethod === 'crypto') {
         const btn = document.getElementById('payBtn');
         btn.disabled = true;
