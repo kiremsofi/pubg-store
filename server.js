@@ -201,18 +201,24 @@ app.post('/api/create-order', (req, res) => {
                 if (paymentApiKey) {
                     try {
                         const baseUrl = process.env.BASE_URL || `${req.protocol}://${req.get('host')}`;
-                                              const invoice = await axios.post('https://nowpayments.io', {
+                                                                     const invoice = await axios.post('https://api.nowpayments.io/v1/invoice', {
                             price_amount: Number(usdPrice),
                             price_currency: 'usd',
                             order_id: orderId,
-                            order_description: `PUBG ${pkg.uc} UC for ${playerId}`,
+                            order_description: `PUBG ${pkg.uc} UC`,
                             ipn_callback_url: `${baseUrl}/api/payment-webhook`,
                             success_url: `${baseUrl}/?order=${orderId}&status=success`,
                             cancel_url: `${baseUrl}/?order=${orderId}&status=cancel`
                         }, {
-                            headers: { 'x-api-key': paymentApiKey, 'Content-Type': 'application/json' },
+                            headers: {
+                                'x-api-key': paymentApiKey,
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json',
+                                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+                            },
                             timeout: 15000
                         });
+
                         return res.json({ orderId, paymentUrl: invoice.data.invoice_url });
                     } catch (apiError) {
                         console.error('NOWPayments Error:', apiError.response?.data || apiError.message);
