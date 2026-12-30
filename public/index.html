@@ -740,9 +740,10 @@
         return;
     }
 
-            btn.disabled = false;
-            btn.innerText = t.payBtn;
-        }
+                   btn.disabled = false;
+        btn.innerText = t.payBtn;
+    }
+
 
         const payText = selectedMethod === 'papara' ? 'Papara / Card Transfer' : 'Crypto (USDT)';
         const msg = `Hello ${activeName} 👋\nPUBG UC Order:\n- Player ID: ${playerId}\n- Package: ${selectedPkg.uc}\n- Price: ${localPrice} ${curr}\n- Country: ${countryName}\n- Payment: ${payText}`;
