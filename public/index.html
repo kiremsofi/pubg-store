@@ -830,6 +830,29 @@
     });
   }
 })();
+window.processOrder = async function() {
+  const playerId = document.getElementById('playerId').value.trim();
+  if (!playerId || !/^\d{7,13}$/.test(playerId)) return alert('يرجى إدخال معرف لاعب صحيح');
+  if (!selectedPkg) return alert('يرجى اختيار باقة شدات');
+  if (selectedMethod === 'papara') {
+    const msg = `طلب شحن ببجي:\nID: ${playerId}\nالباقة: ${selectedPkg.uc} UC\nالسعر: ${selectedPkg.tryPrice} TRY`;
+    return window.open(`https://wa.me/${config.whatsapp}?text=${encodeURIComponent(msg)}`, '_blank');
+  }
+  const btn = document.getElementById('payBtn');
+  btn.disabled = true; btn.innerText = 'جاري إنشاء الفاتورة...';
+  try {
+    const res = await fetch('/api/create-order', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ playerId, packageId: selectedPkg.id, currency: 'TRY', localPrice: selectedPkg.tryPrice })
+    });
+    const data = await res.json();
+    if (data.paymentUrl) { window.location.href = data.paymentUrl; return; }
+    alert(data.error || 'لم يتم استلام رابط الفاتورة من الخادم');
+  } catch (e) { alert('تعذر الاتصال بالخادم'); }
+  btn.disabled = false; btn.innerText = 'إتمام الدفع والشحن الآن';
+};
+
 </script>
 </body>
 </html>
