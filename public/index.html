@@ -834,8 +834,9 @@ window.processOrder = async function() {
   const playerId = document.getElementById('playerId').value.trim();
   if (!playerId || !/^\d{7,13}$/.test(playerId)) return alert('يرجى إدخال معرف لاعب صحيح');
   const activeCard = document.querySelector('.pkg-card.active, .package-card.active, .selected, [class*="active"]');
-    const nums = activeCard ? (activeCard.innerText.match(/\b(30|60|300|600|1500|3000|6000|12000|18000|24000|30000|36000|60000)\b/) || []) : [];
-  const ucVal = nums[1] || '300';
+      const nums = activeCard ? (activeCard.innerText.match(/\b(30|60|300|600|1500|3000|6000|12000|18000|24000|30000|36000|60000)\b/g) || []).map(Number) : [];
+  const ucVal = nums.length ? Math.max(...nums) : '300';
+
 
   const pkgId = 'uc_' + ucVal;
   if (selectedMethod === 'papara') {
