@@ -710,40 +710,31 @@
         const localPrice = (selectedPkg.tryPrice * rate).toFixed(2);
         const activeName = getActiveStoreName();
 
-       
-                   if (selectedMethod === 'crypto') {
-        const btn = document.getElementById('payBtn');
-        btn.disabled = true;
-        btn.innerText = t.creatingInvoice;
-        try {
-            const res = await fetch('/api/create-order', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    playerId: playerId,
-                    packageId: selectedPkg.id,
-                    currency: curr,
-                    localPrice: localPrice
-                })
-            });
-            const data = await res.json();
-            if (data.paymentUrl) {
-                window.location.href = data.paymentUrl;
-                return;
-            }
-            alert(data.error || 'تعذر إنشاء فاتورة الدفع حالياً، تأكد من إعدادات بوابة الدفع.');
-        } catch (e) {
-            alert('تعذر الاتصال بالخادم، حاول مرة أخرى بعد قليل.');
+        if (selectedMethod === 'crypto') {
+            const btn = document.getElementById('payBtn');
+            btn.disabled = true;
+            btn.innerText = t.creatingInvoice;
+            try {
+                const res = await fetch('/api/create-order', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        playerId: playerId,
+                        packageId: selectedPkg.id,
+                        uc: selectedPkg.uc,
+                        amountTry: selectedPkg.tryPrice,
+                        country: countryName
+                    })
+                });
+                const data = await res.json();
+                if (data.paymentUrl) {
+                    window.location.href = data.paymentUrl;
+                    return;
+                }
+            } catch (e) {}
+            btn.disabled = false;
+            btn.innerText = t.payBtn;
         }
-        btn.disabled = false;
-        btn.innerText = t.payBtn;
-        return;
-    }
-
-                   btn.disabled = false;
-        btn.innerText = t.payBtn;
-    }
-
 
         const payText = selectedMethod === 'papara' ? 'Papara / Card Transfer' : 'Crypto (USDT)';
         const msg = `Hello ${activeName} 👋\nPUBG UC Order:\n- Player ID: ${playerId}\n- Package: ${selectedPkg.uc}\n- Price: ${localPrice} ${curr}\n- Country: ${countryName}\n- Payment: ${payText}`;
