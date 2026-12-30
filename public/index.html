@@ -727,11 +727,35 @@
                     })
                 });
                 const data = await res.json();
-                if (data.paymentUrl) {
-                    window.location.href = data.paymentUrl;
-                    return;
-                }
-            } catch (e) {}
+                   if (selectedMethod === 'crypto') {
+        const btn = document.getElementById('payBtn');
+        btn.disabled = true;
+        btn.innerText = t.creatingInvoice;
+        try {
+            const res = await fetch('/api/create-order', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    playerId: playerId,
+                    packageId: selectedPkg.id,
+                    currency: curr,
+                    localPrice: localPrice
+                })
+            });
+            const data = await res.json();
+            if (data.paymentUrl) {
+                window.location.href = data.paymentUrl;
+                return;
+            }
+            alert(data.error || 'تعذر إنشاء فاتورة الدفع حالياً، تأكد من إعدادات بوابة الدفع.');
+        } catch (e) {
+            alert('تعذر الاتصال بالخادم، حاول مرة أخرى بعد قليل.');
+        }
+        btn.disabled = false;
+        btn.innerText = t.payBtn;
+        return;
+    }
+
             btn.disabled = false;
             btn.innerText = t.payBtn;
         }
