@@ -833,9 +833,12 @@
 window.processOrder = async function() {
   const playerId = document.getElementById('playerId').value.trim();
   if (!playerId || !/^\d{7,13}$/.test(playerId)) return alert('يرجى إدخال معرف لاعب صحيح');
-  if (!selectedPkg) return alert('يرجى اختيار باقة شدات');
+  const activeCard = document.querySelector('.pkg-card.active, .package-card.active, .selected, [class*="active"]');
+  const ucMatch = activeCard ? activeCard.innerText.match(/UC\s*(\d+)|(\d+)\s*UC/i) : null;
+  const ucVal = ucMatch ? (ucMatch[1] || ucMatch[2]) : '300';
+  const pkgId = 'uc_' + ucVal;
   if (selectedMethod === 'papara') {
-    const msg = `طلب شحن ببجي:\nID: ${playerId}\nالباقة: ${selectedPkg.uc} UC\nالسعر: ${selectedPkg.tryPrice} TRY`;
+    const msg = `طلب شحن ببجي:\nID: ${playerId}\nالباقة: ${ucVal} UC`;
     return window.open(`https://wa.me/${config.whatsapp}?text=${encodeURIComponent(msg)}`, '_blank');
   }
   const btn = document.getElementById('payBtn');
@@ -844,7 +847,7 @@ window.processOrder = async function() {
     const res = await fetch('/api/create-order', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ playerId, packageId: selectedPkg.id, currency: 'TRY', localPrice: selectedPkg.tryPrice })
+      body: JSON.stringify({ playerId, packageId: pkgId, currency: 'TRY', localPrice: 0 })
     });
     const data = await res.json();
     if (data.paymentUrl) { window.location.href = data.paymentUrl; return; }
